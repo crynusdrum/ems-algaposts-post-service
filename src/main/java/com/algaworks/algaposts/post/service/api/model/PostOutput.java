@@ -3,6 +3,8 @@ package com.algaworks.algaposts.post.service.api.model;
 import lombok.Builder;
 import lombok.Data;
 
+import java.math.BigDecimal;
+
 @Builder
 @Data
 public class PostOutput {
@@ -12,5 +14,5 @@ public class PostOutput {
     private String body;
     private String author;
     private Integer wordCount;
-    private Double calculatedValue;
+    private BigDecimal calculatedValue;
 }

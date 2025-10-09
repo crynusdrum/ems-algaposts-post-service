@@ -1,14 +1,24 @@
 package com.algaworks.algaposts.post.service.infrastructure.rabbitmq;
 
+import com.algaworks.algaposts.post.service.api.model.PostProcessingResultMessage;
+import com.algaworks.algaposts.post.service.domain.service.PostService;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Component;
 
-@Slf4j
+import static com.algaworks.algaposts.post.service.infrastructure.rabbitmq.RabbitMQConfig.QUEUE_POST_PROCESSING_RESULT;
+
 @Component
 @RequiredArgsConstructor
 public class RabbitMQListener {
 
+    private final PostService postService;
+
+    @RabbitListener(queues = QUEUE_POST_PROCESSING_RESULT)
+    public void consumePostProcessingMessage(@Payload PostProcessingResultMessage postProcessingResultMessage) {
+        postService.updateValuePost(postProcessingResultMessage);
+    }
 
 
 }
