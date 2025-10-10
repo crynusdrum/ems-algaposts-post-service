@@ -8,7 +8,7 @@ import com.algaworks.algaposts.post.service.domain.model.PostEntity;
 import com.algaworks.algaposts.post.service.domain.repository.PostRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.java.Log;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -19,6 +19,7 @@ import java.util.Arrays;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+@Slf4j
 @RequiredArgsConstructor
 @Service
 public class PostService {
@@ -53,6 +54,7 @@ public class PostService {
                 .build();
     }
 
+
     public Page<PostSummaryOutput> retrievePosts(Pageable pageable) {
 
         Page<PostEntity> postEntityList = postRepository.findAll(pageable);
@@ -69,8 +71,20 @@ public class PostService {
                 .build();
     }
 
-    private static String getFirstLines(String body, int numLines) {
-        return Arrays.stream(body.split("\\n")).limit(numLines).collect(Collectors.joining("\n"));
+    /**
+     *
+     * @param body
+     * @param linesCount
+     * @return
+     */
+    private static String getFirstLines(String body, int linesCount) {
+        if (body == null || body.isBlank()) {
+            return "";
+        }
+
+        return Arrays.stream(body.split("\\r?\\n"))
+                .limit(linesCount)
+                .collect(Collectors.joining("\n"));
     }
 
     public PostOutput retrievePost(UUID postId) {
@@ -81,7 +95,16 @@ public class PostService {
 
 
     @Transactional
-    public void updateValuePost(PostProcessingResultMessage postProcessingResultMessage) {
+    public void updatePostInfo(PostProcessingResultMessage postProcessingResultMessage) {
+
+        PostEntity postEntity = postRepository.findById(postProcessingResultMessage.getPostId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        postEntity.setCalculatedValue(postProcessingResultMessage.getCalculatedValue());
+        postEntity.setWordCount(postProcessingResultMessage.getWordCount());
+
+        postRepository.save(postEntity);
+
     }
 
 
