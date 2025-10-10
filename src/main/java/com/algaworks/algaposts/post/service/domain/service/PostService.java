@@ -19,7 +19,6 @@ import java.util.Arrays;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-@Log
 @RequiredArgsConstructor
 @Service
 public class PostService {

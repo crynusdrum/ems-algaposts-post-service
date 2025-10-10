@@ -13,7 +13,9 @@ import java.util.Map;
 
 @Configuration
 public class RabbitMQConfig {
-
+    //PRODUTOR E CONSUMIDOR
+    //    Enviar novos posts para a fila text-processor-service.post-processing.v1.q.
+    //    Consumir os resultados processados da fila post-service.post-processing-result.v1.q.
     private static final String POST_PROCESSING_RESULT = "post-service.post-processing-result.v1";
     public static final String QUEUE_POST_PROCESSING_RESULT = POST_PROCESSING_RESULT + ".q";
     public static final String DEAD_LETTER_QUEUE_POST_PROCESSING_RESULT = POST_PROCESSING_RESULT + ".dlq";
