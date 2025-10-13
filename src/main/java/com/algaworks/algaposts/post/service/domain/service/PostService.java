@@ -1,14 +1,13 @@
 package com.algaworks.algaposts.post.service.domain.service;
 
-import com.algaworks.algaposts.post.service.api.model.PostInput;
-import com.algaworks.algaposts.post.service.api.model.PostOutput;
-import com.algaworks.algaposts.post.service.api.model.PostProcessingResultMessage;
-import com.algaworks.algaposts.post.service.api.model.PostSummaryOutput;
+import com.algaworks.algaposts.post.service.api.model.*;
 import com.algaworks.algaposts.post.service.domain.model.PostEntity;
 import com.algaworks.algaposts.post.service.domain.repository.PostRepository;
+import com.algaworks.algaposts.post.service.infrastructure.rabbitmq.RabbitMQConfig;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -25,6 +24,7 @@ import java.util.stream.Collectors;
 public class PostService {
 
     private final PostRepository postRepository;
+    private final RabbitTemplate rabbitTemplate;
 
 
     @Transactional
@@ -39,6 +39,14 @@ public class PostService {
 
         PostEntity postEntity = postRepository.saveAndFlush(postEntityToInsert);
 
+        // enviar mensagem para fila do text processor
+        TextProcessorServicePostProcessingMessage textProcessorServicePostProcessingMessage = TextProcessorServicePostProcessingMessage.builder()
+                .postId(postEntity.getId())
+                .postBody(postEntity.getBody())
+                .build();
+
+        rabbitTemplate.convertAndSend(RabbitMQConfig.FANOUT_EXCHANGE_POST_PROCESSING, "", textProcessorServicePostProcessingMessage);
+
         return convertToModel(postEntity);
     }
 
@@ -49,8 +57,8 @@ public class PostService {
                 .title(postEntity.getTitle())
                 .body(postEntity.getBody())
                 .author(postEntity.getAuthor())
-                .wordCount(postEntity.getWordCount())
-                .calculatedValue(postEntity.getCalculatedValue())
+//                .wordCount(postEntity.getWordCount())
+//                .calculatedValue(postEntity.getCalculatedValue())
                 .build();
     }
 

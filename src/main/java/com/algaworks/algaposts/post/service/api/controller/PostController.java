@@ -22,7 +22,7 @@ public class PostController {
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping
-    public PostOutput commentCreate(@Valid @RequestBody PostInput postInput){
+    public PostOutput postCreate(@Valid @RequestBody PostInput postInput){
 
         return  postService.postCreate(postInput);
     }
