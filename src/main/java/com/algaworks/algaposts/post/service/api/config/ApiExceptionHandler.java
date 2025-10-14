@@ -69,14 +69,13 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 })
                 .collect(Collectors.toList());
 
-        // Create a built-in ProblemDetail
+
         ProblemDetail problemDetail = ProblemDetail.forStatus(httpStatus);
-        //problemDetail.setType(URI.create("/errors/" + ex.getStatusCode().value()));
         problemDetail.setTitle("Validation Error");
         problemDetail.setDetail("One or more fields are invalid.Please, fix it, and try again.");
         problemDetail.setProperty("timestamp", OffsetDateTime.now());
         problemDetail.setProperty("violations", violations);
-       // problemDetail.setInstance(URI.create(request.getDescription(false).replace("uri=", "")));
+        problemDetail.setInstance(URI.create(request.getDescription(false).replace("uri=", "")));
 
         return handleExceptionInternal(ex, problemDetail, headers, httpStatus, request);
     }
