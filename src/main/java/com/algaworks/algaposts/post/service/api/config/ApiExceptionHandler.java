@@ -5,44 +5,14 @@ import org.springframework.http.*;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.net.URI;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
-//@RestControllerAdvice
-//public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
-//
-//
-//    @ExceptionHandler(ResponseStatusException.class)
-//    public ProblemDetail handle(ResponseStatusException exception) {
-//        ProblemDetail problemDetail = ProblemDetail.forStatus(exception.getStatusCode());
-//
-//        problemDetail.setTitle(getErrorName(exception.getStatusCode().value()));
-//        problemDetail.setDetail(exception.getReason());
-//        problemDetail.setType(URI.create("/errors/" + exception.getStatusCode().value()));
-//
-//        return problemDetail;
-//    }
-//
-//    private String getErrorName(int status) {
-//        return switch (status) {
-//            case 400 -> "Bad Request";
-//            case 404 -> "Not Found";
-//            case 422 -> "Unprocessable Entity";
-//            case 500 -> "Internal Server Error";
-//            default -> "Error";
-//        };
-//    }
-//
-//}
 
 @ControllerAdvice
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
@@ -61,13 +31,13 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 .getAllErrors()
                 .stream()
                 .map(error -> {
-                    String field = error instanceof FieldError
-                            ? ((FieldError) error).getField()
+                    String field = (error instanceof FieldError fieldError)
+                            ? fieldError.getField()
                             : error.getObjectName();
                     String message = error.getDefaultMessage();
                     return Map.of("field", field, "message", message);
                 })
-                .collect(Collectors.toList());
+                .toList();
 
 
         ProblemDetail problemDetail = ProblemDetail.forStatus(httpStatus);

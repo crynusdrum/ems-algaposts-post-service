@@ -74,24 +74,19 @@ public class PostService {
         return PostSummaryOutput.builder()
                 .id(postEntity.getId().toString())
                 .title(postEntity.getTitle())
-                .summary(getFirstLines(postEntity.getBody(), 3))
+                .summary(getFirstLines(postEntity.getBody()))
                 .author(postEntity.getAuthor())
                 .build();
     }
 
-    /**
-     *
-     * @param body
-     * @param linesCount
-     * @return
-     */
-    private static String getFirstLines(String body, int linesCount) {
+
+    private static String getFirstLines(String body) {
         if (body == null || body.isBlank()) {
             return "";
         }
 
         return Arrays.stream(body.split("\\r?\\n"))
-                .limit(linesCount)
+                .limit(3)
                 .collect(Collectors.joining("\n"));
     }
 
