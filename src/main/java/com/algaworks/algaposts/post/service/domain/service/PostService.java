@@ -39,7 +39,7 @@ public class PostService {
 
         PostEntity postEntity = postRepository.saveAndFlush(postEntityToInsert);
 
-        // enviar mensagem para fila do text processor
+        // sending message to the text processor queue
         TextProcessorServicePostProcessingMessage textProcessorServicePostProcessingMessage = TextProcessorServicePostProcessingMessage.builder()
                 .postId(postEntity.getId())
                 .postBody(postEntity.getBody())
@@ -57,8 +57,8 @@ public class PostService {
                 .title(postEntity.getTitle())
                 .body(postEntity.getBody())
                 .author(postEntity.getAuthor())
-//                .wordCount(postEntity.getWordCount())
-//                .calculatedValue(postEntity.getCalculatedValue())
+                .wordCount(postEntity.getWordCount())
+                .calculatedValue(postEntity.getCalculatedValue())
                 .build();
     }
 
@@ -105,6 +105,7 @@ public class PostService {
     @Transactional
     public void updatePostInfo(PostProcessingResultMessage postProcessingResultMessage) {
 
+        //Armazenar o post e o resultado do processamento
         PostEntity postEntity = postRepository.findById(postProcessingResultMessage.getPostId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 

@@ -17,6 +17,8 @@ public class RabbitMQListener {
 
     @RabbitListener(queues = QUEUE_POST_PROCESSING_RESULT)
     public void handle(@Payload PostProcessingResultMessage postProcessingResultMessage) {
+
+        // consuming the processed results from the post-service.post-processing-result.v1.q queue.
         postService.updatePostInfo(postProcessingResultMessage);
     }
 
