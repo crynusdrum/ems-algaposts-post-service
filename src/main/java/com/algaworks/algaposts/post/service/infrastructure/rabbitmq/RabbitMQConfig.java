@@ -48,13 +48,6 @@ public class RabbitMQConfig {
                 .build();
     }
 
-
-    @Bean
-    public Binding bindingPostProcessingResult() {
-        return BindingBuilder.bind(queuePostProcessingResult())
-                .to(exchangePostProcessingResult());
-    }
-
     @Bean
     public FanoutExchange exchange() {
         return ExchangeBuilder.fanoutExchange(FANOUT_EXCHANGE_POST_PROCESSING)
@@ -62,6 +55,13 @@ public class RabbitMQConfig {
                 .build();
     }
 
+    @Bean
+    public Binding bindingPostProcessingResult() {
+        return BindingBuilder.bind(queuePostProcessingResult())
+                .to(exchangePostProcessingResult());
+    }
+
+    // Just reference, without Bean
     public FanoutExchange exchangePostProcessingResult() {
         return ExchangeBuilder.fanoutExchange(FANOUT_EXCHANGE_TEXT_PROCESSOR_RESULT)
                 .durable(true)
